@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Satz-Spiegel</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    padding: 2rem;
+    background: #f0f0f0;
+    text-align: center;
+  }
+  textarea {
+    width: 80%;
+    height: 4rem;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+  }
+  button {
+    margin: 1rem 0.5rem;
+    padding: 0.7rem 1.5rem;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .output {
+    margin-top: 2rem;
+    font-size: 1.5rem;
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    display: inline-block;
+    min-width: 80%;
+    max-width: 90vw;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  .flip-container {
+    display: inline-block;
+    perspective: 800px;
+  }
+  .flipper {
+    display: inline-block;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+  }
+  .flip-button.clicked .flipper {
+    transform: rotateY(180deg);
+  }
+  .front, .back {
+    backface-visibility: hidden;
+    display: inline-block;
+  }
+  .back {
+    transform: rotateY(180deg);
+    transform: scaleX(-1); /* Wenden um horizontalen Spiegel-Effekt darzustellen */
+  }
+</style>
+</head>
+<body>
+
+<h1>Satz-Spiegel</h1>
+
+<textarea id="inputText" placeholder="Gib deinen Satz hier ein..."></textarea><br/>
+
+<button id="reverseWordsBtn">Wortumkehr</button>
+<button id="flipBtn" class="flip-button">Spiegel mit Animation</button>
+
+<div id="output" class="output"></div>
+
+<script>
+  const input = document.getElementById('inputText');
+  const output = document.getElementById('output');
+  const reverseBtn = document.getElementById('reverseWordsBtn');
+  const flipBtn = document.getElementById('flipBtn');
+
+  // Wortumkehr: jedes Wort einzeln spiegeln
+  reverseBtn.addEventListener('click', () => {
+    const text = input.value;
+    if(!text.trim()) {
+      output.textContent = 'Bitte gib einen Satz ein.';
+      return;
+    }
+    // Jedes Wort umdrehen
+    const reversedWords = text.split(/\s+/).map(word => {
+      return [...word].reverse().join('');
+    }).join(' ');
+    output.textContent = reversedWords;
+    // Flip-Button zurücksetzen
+    flipBtn.classList.remove('clicked');
+  });
+
+  // Spiegel mit Animation
+  flipBtn.addEventListener('click', () => {
+    const text = input.value;
+    if(!text.trim()) {
+      output.textContent = 'Bitte gib einen Satz ein.';
+      return;
+    }
+
+    if(flipBtn.classList.contains('clicked')) {
+      // Wenn schon geflippt, zurücksetzen
+      flipBtn.classList.remove('clicked');
+      output.innerHTML = text;
+      return;
+    }
+
+    // Animation und Spiegel
+    flipBtn.classList.add('clicked');
+
+    // HTML mit front (normal) und back (gespiegelt)
+    output.innerHTML = `
+      <span class="flip-container">
+        <span class="flipper">
+          <span class="front">${text}</span>
+          <span class="back">${text}</span>
+        </span>
+      </span>
+    `;
+  });
+</script>
+
+</body>
+</html>
